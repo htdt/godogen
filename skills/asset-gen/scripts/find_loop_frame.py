@@ -19,6 +19,7 @@ Output (JSON to stdout):
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -29,6 +30,14 @@ from PIL import Image
 EMBED_SIZE = 32
 MIN_SIM = 0.90
 TOP_K = 10
+
+
+def frame_sort_key(path: Path):
+    """Order numbered frames by number, not lexicographically."""
+    match = re.search(r"(\d+)$", path.stem)
+    if match:
+        return (0, int(match.group(1)), path.name)
+    return (1, 0, path.name)
 
 
 def embed(path: Path) -> np.ndarray:
@@ -99,7 +108,7 @@ def main():
     args = parser.parse_args()
 
     frames_dir = Path(args.frames_dir)
-    paths = sorted(frames_dir.glob("*.png"))
+    paths = sorted(frames_dir.glob("*.png"), key=frame_sort_key)
     if len(paths) < args.skip + 2:
         print(json.dumps({"error": f"Not enough frames ({len(paths)}) for skip={args.skip}"}))
         return
