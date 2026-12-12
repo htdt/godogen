@@ -14,6 +14,18 @@ from pathlib import Path
 from PIL import Image
 
 
+def cell_bounds(w: int, h: int, cols: int, rows: int, i: int) -> tuple[int, int, int, int]:
+    """Pixel bounds of cell ``i`` in row-major order."""
+    row, col = divmod(i, cols)
+    cw, ch = w // cols, h // rows
+    x0, y0 = col * cw, row * ch
+    # The last cell in each axis absorbs any remainder; otherwise those edge
+    # pixels are silently cropped away.
+    x1 = (col + 1) * cw if col < cols - 1 else w
+    y1 = (row + 1) * ch if row < rows - 1 else h
+    return x0, y0, x1, y1
+
+
 def slice_grid(src: Path, output_dir: Path, cols: int, rows: int, names: list[str] | None):
     img = Image.open(src).convert("RGBA")
     w, h = img.size
@@ -27,9 +39,8 @@ def slice_grid(src: Path, output_dir: Path, cols: int, rows: int, names: list[st
 
     paths = []
     for i in range(total):
-        row, col = divmod(i, cols)
-        x0, y0 = col * cell_w, row * cell_h
-        cell = img.crop((x0, y0, x0 + cell_w, y0 + cell_h))
+        x0, y0, x1, y1 = cell_bounds(w, h, cols, rows, i)
+        cell = img.crop((x0, y0, x1, y1))
         name = names[i] if names else f"{i + 1:02d}"
         path = output_dir / f"{name}.png"
         cell.save(path)
