@@ -40,6 +40,8 @@ Antigravity skips linked folders inside a project's `.agents/skills/`, so copy t
 
 </details>
 
+To skip local setup (Node.js, API keys, and GPU tooling), you can [build a game, video, or 3D scene with Godogen online](https://socialistic.ai/en/skill/godogen-0a5d97?utm_source=github&utm_medium=readme&utm_campaign=20261229-game-dev-open-source-outreach&utm_content=hyperlink).
+
 ## Use
 
 Open the agent in the project (an empty folder for something new) and describe what you want: a game, a video, an interactive page.
